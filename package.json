@@ -1,0 +1,33 @@
+{
+  "name": "qa-automation-framework",
+  "version": "1.0.0",
+  "description": "Scalable end-to-end and API test automation framework using Playwright and TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BasiMontes/qa-automation-framework.git"
+  },
+  "keywords": [
+    "qa",
+    "test-automation",
+    "playwright",
+    "typescript",
+    "e2e",
+    "api-testing"
+  ],
+  "author": "BasiMontes",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/BasiMontes/qa-automation-framework/issues"
+  },
+  "homepage": "https://github.com/BasiMontes/qa-automation-framework#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}
