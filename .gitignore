@@ -165,3 +165,4 @@ vite.config.ts.timestamp-*
 
 # Local AI tooling
 .atl/
+.playwright-cli/
