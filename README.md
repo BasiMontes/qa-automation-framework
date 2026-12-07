@@ -20,9 +20,11 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 | UI | Product detail shows the selected name and price | `tests/e2e/product-detail.spec.ts` |
 | UI | Valid credentials sign the user in | `tests/e2e/login.spec.ts` |
 | UI | Invalid credentials show an error | `tests/e2e/login.spec.ts` |
+| UI | A freshly registered customer opens their account | `tests/e2e/session.spec.ts` |
 | API | Search returns the matching catalog entries | `tests/api/products.spec.ts` |
 | API | Unknown product id returns 404 | `tests/api/products.spec.ts` |
 | API | Valid credentials return an access token | `tests/api/auth.spec.ts` |
+| API | A new customer can register and then log in | `tests/api/auth.spec.ts` |
 | API | Invalid credentials are rejected | `tests/api/auth.spec.ts` |
 
 The tests run against a local Toolshop stack: `http://localhost:4200` for the UI and `http://localhost:8091` for the API. Both `baseURL` values can be overridden with `E2E_BASE_URL` and `API_BASE_URL` to target another environment.
@@ -31,8 +33,9 @@ The tests run against a local Toolshop stack: `http://localhost:4200` for the UI
 
 ```
 api/            API clients
+config/         environment configuration shared by the config and fixtures
 docker/         local Toolshop stack (Docker Compose)
-fixtures/       typed test fixtures (page objects and API clients)
+fixtures/       typed test fixtures (page objects, API clients, session)
 pages/          page objects
 scripts/        helper scripts used by npm commands
 tests/e2e/      browser tests  -> chromium project
@@ -106,9 +109,13 @@ GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` f
 - Page objects expose locators and user-intent actions; assertions stay in the tests so the same page can serve several scenarios.
 - Page objects and API clients are injected through typed fixtures, so tests declare what they need instead of constructing it.
 - UI and API tests live in separate Playwright projects with their own `baseURL`, so each layer runs in the right context.
+- API clients use a dedicated `APIRequestContext` with the API `baseURL`. The project `baseURL` points at the UI in the chromium project, so reusing the `request` fixture there would send API calls to the Angular dev server.
+- The `session` fixture registers a unique customer per test through the API, logs in and injects the token into the browser context. Tests that need an account start authenticated and never share state with parallel tests. One UI login test still exercises the form itself.
 
 ## Known constraints
 
 Some specs pin catalog data (for example, the four products returned for `pliers`, or the price of Combination Pliers). The local seed makes that data deterministic; if the seed changes upstream, those tests fail loudly instead of passing silently.
 
 The local stack pins image digests for reproducibility. Updating Toolshop is a deliberate change: bump the digest, re-run the suite and review what moved.
+
+Registration validates the password against a public breach corpus, so creating test customers needs outbound internet. If that service is unavailable, registration fails loudly. Each session test creates a customer; `npm run toolshop:up` resets the database and clears them.

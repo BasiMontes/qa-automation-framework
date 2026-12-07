@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
-const uiBaseURL = process.env.E2E_BASE_URL ?? 'http://localhost:4200';
-const apiBaseURL = process.env.API_BASE_URL ?? 'http://localhost:8091';
+import { apiBaseURL, uiBaseURL } from './config/environment';
 
 export default defineConfig({
   testDir: './tests',
