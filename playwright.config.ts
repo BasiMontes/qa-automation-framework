@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const uiBaseURL = process.env.E2E_BASE_URL ?? 'http://localhost:4200';
+const apiBaseURL = process.env.API_BASE_URL ?? 'http://localhost:8091';
+
 export default defineConfig({
   testDir: './tests',
   globalTimeout: 10 * 60 * 1000,
@@ -9,7 +12,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'https://practicesoftwaretesting.com',
+    baseURL: uiBaseURL,
     testIdAttribute: 'data-test',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -23,7 +26,7 @@ export default defineConfig({
     {
       name: 'api',
       testMatch: '**/api/**/*.spec.ts',
-      use: { baseURL: 'https://api.practicesoftwaretesting.com' },
+      use: { baseURL: apiBaseURL },
     },
   ],
 });

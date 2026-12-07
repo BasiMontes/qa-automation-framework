@@ -1,0 +1,48 @@
+name: toolshop
+
+# Local Toolshop stack for the test suite.
+# Images are pinned by digest so an upstream re-tag cannot change the system under test.
+services:
+  mariadb:
+    image: yobasystems/alpine-mariadb:10.6.11@sha256:8bb25ca2d68c81118fcf745959560de2f316a178abf9decc8bb5b6f86c929084
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-proot']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  laravel-api:
+    image: testsmith/practice-software-testing-sprint5-api:2.5@sha256:881cb7ecd76477994728648c0c16f6e9d2beed0f0217734843a32a7bb92553f0
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: '3306'
+      host: localhost
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  web:
+    image: testsmith/practice-software-testing-web:latest@sha256:950bafdc86501002c381e35d9b70e298fe211f4ab1fbfda334b67f03dffa048d
+    ports:
+      - '8091:80'
+    depends_on:
+      - laravel-api
+
+  angular-ui:
+    image: testsmith/practice-software-testing-sprint5-ui:2.5@sha256:f907d8daae32dc90ba900e964928d00bf0aabfab7067eaeeaa49f5a0f70c52e6
+    ports:
+      - '4200:4200'
+    depends_on:
+      - laravel-api
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:4200/']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s

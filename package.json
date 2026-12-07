@@ -6,7 +6,10 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "toolshop:up": "docker compose -f docker/docker-compose.yml up -d --wait && docker compose -f docker/docker-compose.yml exec -T laravel-api php artisan migrate:fresh --seed --force && node scripts/wait-for-url.mjs http://localhost:4200 http://localhost:8091/products",
+    "toolshop:down": "docker compose -f docker/docker-compose.yml down",
+    "toolshop:reset": "docker compose -f docker/docker-compose.yml down -v"
   },
   "repository": {
     "type": "git",
