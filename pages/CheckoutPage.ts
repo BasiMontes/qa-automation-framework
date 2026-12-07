@@ -1,13 +1,15 @@
 import { type Locator, type Page } from '@playwright/test';
 
-export class CartPage {
+// Checkout is a single route with four wizard steps: cart, sign in, billing
+// address and payment. One page object models the route and will expose each
+// step, instead of several page objects sharing the same URL.
+export class CheckoutPage {
   readonly productTitle: Locator;
   readonly productQuantity: Locator;
   readonly productPrice: Locator;
   readonly linePrice: Locator;
   readonly total: Locator;
   readonly emptyMessage: Locator;
-  readonly proceedToCheckout: Locator;
 
   constructor(private readonly page: Page) {
     this.productTitle = page.getByTestId('product-title');
@@ -16,11 +18,6 @@ export class CartPage {
     this.linePrice = page.getByTestId('line-price');
     this.total = page.getByTestId('cart-total');
     this.emptyMessage = page.getByText('The cart is empty. Nothing to display.');
-    this.proceedToCheckout = page.getByTestId('proceed-1');
-  }
-
-  async goto() {
-    await this.page.goto('/checkout');
   }
 
   async setQuantity(productName: string, quantity: number) {
