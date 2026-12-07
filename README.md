@@ -21,6 +21,7 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 | UI | Valid credentials sign the user in | `tests/e2e/login.spec.ts` |
 | UI | Invalid credentials show an error | `tests/e2e/login.spec.ts` |
 | UI | A freshly registered customer opens their account | `tests/e2e/session.spec.ts` |
+| UI | Adding a product shows it in the cart with its price | `tests/e2e/cart.spec.ts` |
 | API | Search returns the matching catalog entries | `tests/api/products.spec.ts` |
 | API | Unknown product id returns 404 | `tests/api/products.spec.ts` |
 | API | Valid credentials return an access token | `tests/api/auth.spec.ts` |
@@ -33,6 +34,7 @@ The tests run against a local Toolshop stack: `http://localhost:4200` for the UI
 
 ```
 api/            API clients
+components/     shared UI regions (header)
 config/         environment configuration shared by the config and fixtures
 docker/         local Toolshop stack (Docker Compose)
 fixtures/       typed test fixtures (page objects, API clients, session)
@@ -111,6 +113,8 @@ GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` f
 - UI and API tests live in separate Playwright projects with their own `baseURL`, so each layer runs in the right context.
 - API clients use a dedicated `APIRequestContext` with the API `baseURL`. The project `baseURL` points at the UI in the chromium project, so reusing the `request` fixture there would send API calls to the Angular dev server.
 - The `session` fixture registers a unique customer per test through the API, logs in and injects the token into the browser context. Tests that need an account start authenticated and never share state with parallel tests. One UI login test still exercises the form itself.
+- Cross-page UI regions live in `components/`. The header owns the cart badge and the cart link, so cart flows do not reach into page-specific objects for global navigation.
+- The cart test runs as a freshly registered customer, so its server-side cart is isolated from every other test running in parallel.
 
 ## Known constraints
 

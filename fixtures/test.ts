@@ -9,6 +9,8 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ProductsApi } from '../api/ProductsApi';
 import { UsersApi } from '../api/UsersApi';
 import { LoginPage } from '../pages/LoginPage';
+import { CartPage } from '../pages/CartPage';
+import { Header } from '../components/Header';
 import { buildCustomer, type TestCustomer } from '../data/users';
 import { apiBaseURL } from '../config/environment';
 
@@ -17,6 +19,8 @@ type Fixtures = {
   homePage: HomePage;
   productDetailPage: ProductDetailPage;
   loginPage: LoginPage;
+  cartPage: CartPage;
+  header: Header;
   productsApi: ProductsApi;
   usersApi: UsersApi;
   session: TestCustomer;
@@ -38,6 +42,12 @@ export const test = base.extend<Fixtures>({
   },
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
+  header: async ({ page }, use) => {
+    await use(new Header(page));
   },
   productsApi: async ({ apiRequest }, use) => {
     await use(new ProductsApi(apiRequest));
