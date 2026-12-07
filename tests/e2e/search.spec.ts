@@ -1,14 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/HomePage';
+import { test, expect } from '../../fixtures/pages';
 
-test('search shows only products matching the query', async ({ page }) => {
-  const home = new HomePage(page);
+test('search shows only products matching the query', async ({ homePage }) => {
+  await homePage.goto();
+  await homePage.searchFor('pliers');
 
-  await home.goto();
-  await home.searchFor('pliers');
-
-  await expect(home.searchCaption).toHaveText('Searched for: pliers');
-  await expect(home.productNames).toHaveText([
+  await expect(homePage.searchCaption).toHaveText('Searched for: pliers');
+  await expect(homePage.productNames).toHaveText([
     'Combination Pliers',
     'Pliers',
     'Long Nose Pliers',
