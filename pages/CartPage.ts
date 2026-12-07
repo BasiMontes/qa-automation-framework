@@ -6,6 +6,7 @@ export class CartPage {
   readonly productPrice: Locator;
   readonly linePrice: Locator;
   readonly total: Locator;
+  readonly emptyMessage: Locator;
   readonly proceedToCheckout: Locator;
 
   constructor(private readonly page: Page) {
@@ -14,10 +15,28 @@ export class CartPage {
     this.productPrice = page.getByTestId('product-price');
     this.linePrice = page.getByTestId('line-price');
     this.total = page.getByTestId('cart-total');
+    this.emptyMessage = page.getByText('The cart is empty. Nothing to display.');
     this.proceedToCheckout = page.getByTestId('proceed-1');
   }
 
   async goto() {
     await this.page.goto('/checkout');
+  }
+
+  async setQuantity(productName: string, quantity: number) {
+    const input = this.row(productName).getByTestId('product-quantity');
+    await input.fill(String(quantity));
+    await input.press('Enter');
+  }
+
+  async removeProduct(productName: string) {
+    // The app exposes no data-test for this control, so scope it to the row.
+    await this.row(productName).locator('a.btn-danger').click();
+  }
+
+  private row(productName: string): Locator {
+    return this.page
+      .locator('tr', { has: this.page.getByTestId('product-title') })
+      .filter({ hasText: productName });
   }
 }
