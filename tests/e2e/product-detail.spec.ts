@@ -1,4 +1,4 @@
-import { test, expect } from '../../fixtures/pages';
+import { test, expect } from '../../fixtures/test';
 
 test('product detail shows the selected product name and price', async ({
   page,

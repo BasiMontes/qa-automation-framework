@@ -1,18 +1,23 @@
 import { test as base, expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { ProductsApi } from '../api/ProductsApi';
 
-type Pages = {
+type Fixtures = {
   homePage: HomePage;
   productDetailPage: ProductDetailPage;
+  productsApi: ProductsApi;
 };
 
-export const test = base.extend<Pages>({
+export const test = base.extend<Fixtures>({
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
   },
   productDetailPage: async ({ page }, use) => {
     await use(new ProductDetailPage(page));
+  },
+  productsApi: async ({ request }, use) => {
+    await use(new ProductsApi(request));
   },
 });
 

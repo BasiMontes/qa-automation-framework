@@ -1,4 +1,4 @@
-import { test, expect } from '../../fixtures/pages';
+import { test, expect } from '../../fixtures/test';
 
 test('search shows only products matching the query', async ({ homePage }) => {
   await homePage.goto();
