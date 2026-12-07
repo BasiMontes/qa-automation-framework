@@ -73,7 +73,7 @@ npm run test:report         # serve the last HTML report
 | Service | Image | Port |
 | --- | --- | --- |
 | `angular-ui` | `practice-software-testing-sprint5-ui:2.5` | 4200 |
-| `web` (nginx) | `practice-software-testing-web:latest` | 8091 |
+| `web` (nginx) | `nginx:1.23.3-alpine` with `docker/vhost.conf` | 8091 |
 | `laravel-api` | `practice-software-testing-sprint5-api:2.5` | internal |
 | `mariadb` | `alpine-mariadb:10.6.11` | internal |
 
