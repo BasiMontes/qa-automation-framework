@@ -21,9 +21,12 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 | UI | Valid credentials sign the user in | `tests/e2e/login.spec.ts` |
 | UI | Invalid credentials show an error | `tests/e2e/login.spec.ts` |
 | UI | A freshly registered customer opens their account | `tests/e2e/session.spec.ts` |
+| UI | The header cart link opens the checkout | `tests/e2e/cart.spec.ts` |
 | UI | Adding a product shows it in the cart with its price | `tests/e2e/cart.spec.ts` |
 | UI | Changing the quantity updates the line total and the cart badge | `tests/e2e/cart.spec.ts` |
 | UI | Removing the only product empties the cart | `tests/e2e/cart.spec.ts` |
+| UI | Billing address stays blocked until the house number is set | `tests/e2e/checkout.spec.ts` |
+| UI | Completing the billing address moves checkout to payment | `tests/e2e/checkout.spec.ts` |
 | API | Search returns the matching catalog entries | `tests/api/products.spec.ts` |
 | API | Unknown product id returns 404 | `tests/api/products.spec.ts` |
 | API | Valid credentials return an access token | `tests/api/auth.spec.ts` |
@@ -119,8 +122,12 @@ GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` f
 - The product page fires the add-to-cart request without awaiting it. `ProductDetailPage.addToCart()` waits for that response before returning, so a following navigation cannot abort the request and leave the cart empty.
 - The cart tests run as a freshly registered customer, so each server-side cart is isolated from every other test running in parallel.
 - The remove control has no `data-test` attribute. `CheckoutPage` scopes it to the product row instead of using a global selector, so the locator still means "remove this product".
+- Checkout is one route with four wizard steps. `CheckoutPage` models the route and exposes each step, instead of one page object per step sharing the same URL.
+- The billing address starts prefilled from the customer profile; only the house number is missing. Filling it triggers the local postcode lookup, which rewrites street, city and state, so the tests do not pin the generated address.
 
 ## Known constraints
+
+The checkout cart template reads `cart.cart_items` before `getCart()` resolves. A client-side navigation to `/checkout` can render a blank step and log `TypeError: Cannot read properties of undefined (reading 'cart_items')`; the component initializes `cart` as `undefined` and the template has no guard. Tests enter the checkout with a full document load (`CheckoutPage.goto()`), which renders deterministically, and cover the header link with a URL assertion. This is an upstream application bug in Toolshop 6.0.0, not a suite issue.
 
 Some specs pin catalog data (for example, the four products returned for `pliers`, or the price of Combination Pliers). The local seed makes that data deterministic; if the seed changes upstream, those tests fail loudly instead of passing silently.
 
