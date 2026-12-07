@@ -116,6 +116,7 @@ GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` f
 - API clients use a dedicated `APIRequestContext` with the API `baseURL`. The project `baseURL` points at the UI in the chromium project, so reusing the `request` fixture there would send API calls to the Angular dev server.
 - The `session` fixture registers a unique customer per test through the API, logs in and injects the token into the browser context. Tests that need an account start authenticated and never share state with parallel tests. One UI login test still exercises the form itself.
 - Cross-page UI regions live in `components/`. The header owns the cart badge and the cart link, so cart flows do not reach into page-specific objects for global navigation.
+- The product page fires the add-to-cart request without awaiting it. `ProductDetailPage.addToCart()` waits for that response before returning, so a following navigation cannot abort the request and leave the cart empty.
 - The cart tests run as a freshly registered customer, so each server-side cart is isolated from every other test running in parallel.
 - The remove control has no `data-test` attribute. `CheckoutPage` scopes it to the product row instead of using a global selector, so the locator still means "remove this product".
 
