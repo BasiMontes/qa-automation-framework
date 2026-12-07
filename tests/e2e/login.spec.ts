@@ -2,6 +2,11 @@ import { test, expect } from '../../fixtures/test';
 import { customer } from '../../data/users';
 
 test('valid credentials sign the user in', async ({ page, loginPage }) => {
+  test.skip(
+    !!process.env.CI,
+    'Cloudflare challenges authenticated routes from GitHub Actions IPs',
+  );
+
   await loginPage.goto();
   await loginPage.login(customer.email, customer.password);
 

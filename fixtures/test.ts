@@ -2,6 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ProductsApi } from '../api/ProductsApi';
+import { UsersApi } from '../api/UsersApi';
 import { LoginPage } from '../pages/LoginPage';
 
 type Fixtures = {
@@ -9,6 +10,7 @@ type Fixtures = {
   productDetailPage: ProductDetailPage;
   loginPage: LoginPage;
   productsApi: ProductsApi;
+  usersApi: UsersApi;
 };
 
 export const test = base.extend<Fixtures>({
@@ -23,6 +25,9 @@ export const test = base.extend<Fixtures>({
   },
   productsApi: async ({ request }, use) => {
     await use(new ProductsApi(request));
+  },
+  usersApi: async ({ request }, use) => {
+    await use(new UsersApi(request));
   },
 });
 

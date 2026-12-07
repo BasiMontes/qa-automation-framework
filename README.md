@@ -17,8 +17,12 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 | --- | --- | --- |
 | UI | Product search returns only matching results | `tests/e2e/search.spec.ts` |
 | UI | Product detail shows the selected name and price | `tests/e2e/product-detail.spec.ts` |
+| UI | Valid credentials sign the user in (local only) | `tests/e2e/login.spec.ts` |
+| UI | Invalid credentials show an error | `tests/e2e/login.spec.ts` |
 | API | Search returns the matching catalog entries | `tests/api/products.spec.ts` |
 | API | Unknown product id returns 404 | `tests/api/products.spec.ts` |
+| API | Valid credentials return an access token | `tests/api/auth.spec.ts` |
+| API | Invalid credentials are rejected | `tests/api/auth.spec.ts` |
 
 The UI tests run against `https://practicesoftwaretesting.com` on Chromium. The API tests run against `https://api.practicesoftwaretesting.com` without launching a browser.
 
@@ -81,3 +85,5 @@ GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` f
 ## Known constraints
 
 Toolshop is a shared public demo, and some specs pin catalog data (for example, the four products returned for `pliers`, or the price of Combination Pliers). If the demo data changes, those tests fail loudly instead of passing silently.
+
+Cloudflare protects the demo and challenges authenticated routes from datacenter IPs. The valid-login UI test is skipped in CI (`test.skip`), and the same contract is covered by the API auth tests; run the UI login locally. The durable fix is running Toolshop in a controlled environment, where no bot protection sits between the tests and the application.
