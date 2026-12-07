@@ -108,7 +108,7 @@ Every push and pull request to `main` runs both projects on Ubuntu:
 
 The tests run against the Docker stack inside the runner, not the public demo, so no bot protection or shared environment sits between the suite and the application.
 
-GitHub sets `CI=true`, which enables retries, a single worker and `forbidOnly` from `playwright.config.ts`.
+GitHub sets `CI=true`, which enables retries and `forbidOnly`. The suite also runs one worker locally: the upstream UI image serves Angular in dev mode, and concurrent browsers saturate its main thread until page loads exceed the assertion timeouts. One worker is both the stable and the fastest wall-clock configuration here.
 
 ## Design notes
 
@@ -132,5 +132,7 @@ The checkout cart template reads `cart.cart_items` before `getCart()` resolves. 
 Some specs pin catalog data (for example, the four products returned for `pliers`, or the price of Combination Pliers). The local seed makes that data deterministic; if the seed changes upstream, those tests fail loudly instead of passing silently.
 
 The local stack pins image digests for reproducibility. Updating Toolshop is a deliberate change: bump the digest, re-run the suite and review what moved.
+
+The upstream UI image serves Angular in development mode. Every document load executes the module graph and blocks the main thread, so the suite runs one browser worker. Raising parallelism saturates the CPU and makes page loads slower, not faster.
 
 Registration validates the password against a public breach corpus, so creating test customers needs outbound internet. If that service is unavailable, registration fails loudly. Each session test creates a customer; `npm run toolshop:up` resets the database and clears them.

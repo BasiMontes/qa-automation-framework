@@ -7,7 +7,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // The local Toolshop UI runs Angular in dev mode (ng serve). A page load
+  // executes hundreds of modules and blocks the main thread for seconds; two
+  // or more concurrent browsers starve it and assertions time out before the
+  // page renders. One worker is also the fastest wall-clock configuration
+  // here, and matches CI.
+  workers: 1,
   reporter: 'html',
   use: {
     baseURL: uiBaseURL,
