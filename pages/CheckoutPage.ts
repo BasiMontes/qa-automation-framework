@@ -1,4 +1,4 @@
-import { type APIResponse, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page, type Response } from '@playwright/test';
 
 export type PaymentMethod =
   | 'bank-transfer'
@@ -145,7 +145,7 @@ export class CheckoutPage {
     return { invoiceNumber };
   }
 
-  private async finishAndWaitFor(path: string): Promise<APIResponse> {
+  private async finishAndWaitFor(path: string): Promise<Response> {
     const responsePromise = this.page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&

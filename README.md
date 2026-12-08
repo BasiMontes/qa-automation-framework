@@ -7,7 +7,7 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 ## Stack
 
 - [Playwright Test](https://playwright.dev/docs/test-intro) 1.65
-- TypeScript
+- TypeScript 7 (strict, checked with `tsc --noEmit`)
 - Node.js 22
 - Docker Compose (local Toolshop stack)
 - GitHub Actions
@@ -76,6 +76,7 @@ npm test -- --project=chromium
 npm run test:headed         # watch the browser
 npm run test:ui             # Playwright UI mode
 npm run test:report         # serve the last HTML report
+npm run typecheck           # type-check the suite without running it
 ```
 
 ## Local Toolshop stack
@@ -103,10 +104,11 @@ Images are pinned by digest, so a new upstream tag cannot silently change the sy
 Every push and pull request to `main` runs both projects on Ubuntu:
 
 1. `npm ci`
-2. `npx playwright install --with-deps chromium`
-3. `npm run toolshop:up` (start the stack and seed the database)
-4. `npx playwright test`
-5. Upload `playwright-report/` as an artifact, even on failure
+2. `npm run typecheck`
+3. `npx playwright install --with-deps chromium`
+4. `npm run toolshop:up` (start the stack and seed the database)
+5. `npx playwright test`
+6. Upload `playwright-report/` as an artifact, even on failure
 
 The tests run against the Docker stack inside the runner, not the public demo, so no bot protection or shared environment sits between the suite and the application.
 
@@ -117,6 +119,7 @@ GitHub sets `CI=true`, which enables retries and `forbidOnly`. The suite also ru
 - Selectors use the application's `data-test` attributes, which stay stable across the seven locales Toolshop supports. `testIdAttribute` is configured once.
 - Page objects expose locators and user-intent actions; assertions stay in the tests so the same page can serve several scenarios.
 - Page objects and API clients are injected through typed fixtures, so tests declare what they need instead of constructing it.
+- TypeScript runs in strict mode with `noUnusedLocals`, `noUnusedParameters` and `noUncheckedIndexedAccess`, checked by `npm run typecheck`. Playwright transpiles spec files without type checking, so this is a separate gate locally and in CI.
 - UI and API tests live in separate Playwright projects with their own `baseURL`, so each layer runs in the right context.
 - API clients use a dedicated `APIRequestContext` with the API `baseURL`. The project `baseURL` points at the UI in the chromium project, so reusing the `request` fixture there would send API calls to the Angular dev server.
 - The `session` fixture registers a unique customer per test through the API, logs in and injects the token into the browser context. Tests that need an account start authenticated and never share state with parallel tests. One UI login test still exercises the form itself.
