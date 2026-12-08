@@ -2,6 +2,8 @@
 
 Project A is the practical track of the Agentic QA Engineer program: build a Playwright and TypeScript suite against Toolshop and understand every decision well enough to defend it. This document closes the project. It records what the suite covers, what it leaves out on purpose, the decisions behind it and the answers I would give in an interview.
 
+Project A is the first of three connected projects. Project B builds an agentic QA system on top of this framework, and Project C evaluates AI-based applications. This document closes Project A only.
+
 - Repository: <https://github.com/BasiMontes/qa-automation-framework>
 - CI: <https://github.com/BasiMontes/qa-automation-framework/actions/workflows/playwright.yml>
 - Coverage table: [`README.md`](../README.md#what-is-covered)
@@ -187,4 +189,9 @@ Expected result: 18 passed. The CI run at close is linked at the top of this doc
 
 ## Next
 
-Project A is closed. The framework backlog, in risk order, is payment method validation, API schema checks, lint and formatting, an optional cross-browser job and a flake trend. The program continues with the agentic modules.
+Project A is closed. The framework backlog, in risk order, is payment method validation, API schema checks, lint and formatting, an optional cross-browser job and a flake trend. That backlog feeds Project B.
+
+The portfolio continues with two connected projects:
+
+- Project B, Agentic QA System: agents that analyze requirements, identify scenarios, design cases, generate and review automation, run tests, analyze results and propose fixes. The planned stack is Python, model APIs, Pydantic, MCP, GitHub, Playwright, Docker and human-in-the-loop.
+- Project C, AI Testing & Evaluation: evaluate AI-based applications for accuracy, relevance, hallucinations, consistency, robustness, safety, structured output, performance and cost, using datasets, deterministic metrics, LLM-as-a-judge, human evaluation and regression reports.

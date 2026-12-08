@@ -4,7 +4,7 @@
 
 End-to-end and API test automation for [Toolshop](https://practicesoftwaretesting.com/), built with Playwright and TypeScript.
 
-Project A is closed. The retrospective covers what the suite does and does not cover, the decisions behind it and an interview script: [`docs/project-a-retrospective.md`](docs/project-a-retrospective.md).
+Project A is closed. The retrospective covers what the suite does and does not cover, the decisions behind it and an interview script: [`docs/project-a-retrospective.md`](docs/project-a-retrospective.md). The program continues with Project B, an agentic QA system, and Project C, AI testing and evaluation.
 
 ## Stack
 
