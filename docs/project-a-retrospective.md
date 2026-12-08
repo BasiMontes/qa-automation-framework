@@ -195,3 +195,5 @@ The portfolio continues with two connected projects:
 
 - Project B, Agentic QA System: agents that analyze requirements, identify scenarios, design cases, generate and review automation, run tests, analyze results and propose fixes. The planned stack is Python, model APIs, Pydantic, MCP, GitHub, Playwright, Docker and human-in-the-loop.
 - Project C, AI Testing & Evaluation: evaluate AI-based applications for accuracy, relevance, hallucinations, consistency, robustness, safety, structured output, performance and cost, using datasets, deterministic metrics, LLM-as-a-judge, human evaluation and regression reports.
+
+See [`projects-b-c.md`](projects-b-c.md) for the detailed scope, architecture and first increments of both projects.
