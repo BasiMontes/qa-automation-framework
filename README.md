@@ -117,8 +117,10 @@ GitHub sets `CI=true`, which enables retries and `forbidOnly`. The suite also ru
 ## Design notes
 
 - Selectors use the application's `data-test` attributes, which stay stable across the seven locales Toolshop supports. `testIdAttribute` is configured once.
-- Page objects expose locators and user-intent actions; assertions stay in the tests so the same page can serve several scenarios.
-- Page objects and API clients are injected through typed fixtures, so tests declare what they need instead of constructing it.
+- Support code lives outside `tests/`: `pages/`, `components/`, `api/`, `fixtures/`, `config/` and `data/` are outside `testDir`, so Playwright discovers and runs specs only.
+- Page objects expose `readonly` locators created in the constructor and actions named after user intent (`searchFor`, `openProduct`). Playwright locators are lazy, so building a page object describes where to look without freezing the DOM. The `page` stays private; URL assertions such as `toHaveURL` remain in the tests because the URL is a scenario expectation, not page content.
+- Page objects never assert. The official POM guide keeps occasional `expect` calls inside methods; here assertions stay in the tests so one page object serves several scenarios and a failure points at the test line.
+- Page objects and API clients are injected through typed fixtures, so tests declare what they need instead of constructing it. No spec calls `new HomePage(page)`: construction lives once in `fixtures/test.ts`.
 - TypeScript runs in strict mode with `noUnusedLocals`, `noUnusedParameters` and `noUncheckedIndexedAccess`, checked by `npm run typecheck`. Playwright transpiles spec files without type checking, so this is a separate gate locally and in CI.
 - UI and API tests live in separate Playwright projects with their own `baseURL`, so each layer runs in the right context.
 - API clients use a dedicated `APIRequestContext` with the API `baseURL`. The project `baseURL` points at the UI in the chromium project, so reusing the `request` fixture there would send API calls to the Angular dev server.
