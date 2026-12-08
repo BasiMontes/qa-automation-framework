@@ -20,6 +20,8 @@ type Fixtures = {
   productDetailPage: ProductDetailPage;
   loginPage: LoginPage;
   checkoutPage: CheckoutPage;
+  checkoutAtBilling: CheckoutPage;
+  checkoutAtPayment: CheckoutPage;
   header: Header;
   productsApi: ProductsApi;
   usersApi: UsersApi;
@@ -45,6 +47,28 @@ export const test = base.extend<Fixtures>({
   },
   checkoutPage: async ({ page }, use) => {
     await use(new CheckoutPage(page));
+  },
+  // A fresh customer with one product in the cart, positioned on the billing
+  // address step. Checkout specs start from this known state instead of
+  // repeating the same navigation in every test.
+  checkoutAtBilling: async (
+    { homePage, productDetailPage, checkoutPage, session: _session },
+    use,
+  ) => {
+    await homePage.goto();
+    await homePage.openProduct('Combination Pliers');
+    await productDetailPage.addToCart();
+    await checkoutPage.goto();
+    await checkoutPage.continueFromCart();
+    await checkoutPage.continueFromSignIn();
+    await use(checkoutPage);
+  },
+  // Billing needs a house number, and its postcode lookup rewrites the rest of
+  // the address. Tests that cover the payment step start after that happens.
+  checkoutAtPayment: async ({ checkoutAtBilling }, use) => {
+    await checkoutAtBilling.setHouseNumber('42');
+    await checkoutAtBilling.continueToPayment();
+    await use(checkoutAtBilling);
   },
   header: async ({ page }, use) => {
     await use(new Header(page));
