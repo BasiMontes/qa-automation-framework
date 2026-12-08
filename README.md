@@ -4,6 +4,8 @@
 
 End-to-end and API test automation for [Toolshop](https://practicesoftwaretesting.com/), built with Playwright and TypeScript.
 
+Project A is closed. The retrospective covers what the suite does and does not cover, the decisions behind it and an interview script: [`docs/project-a-retrospective.md`](docs/project-a-retrospective.md).
+
 ## Stack
 
 - [Playwright Test](https://playwright.dev/docs/test-intro) 1.65
@@ -43,6 +45,7 @@ The tests run against a local Toolshop stack: `http://localhost:4200` for the UI
 api/            API clients
 components/     shared UI regions (header)
 config/         environment configuration shared by the config and fixtures
+docs/           project retrospective
 docker/         local Toolshop stack (Docker Compose)
 fixtures/       typed test fixtures (page objects, API clients, session)
 pages/          page objects
