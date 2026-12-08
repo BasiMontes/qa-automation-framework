@@ -27,6 +27,8 @@ End-to-end and API test automation for [Toolshop](https://practicesoftwaretestin
 | UI | Removing the only product empties the cart | `tests/e2e/cart.spec.ts` |
 | UI | Billing address stays blocked until the house number is set | `tests/e2e/checkout.spec.ts` |
 | UI | Completing the billing address moves checkout to payment | `tests/e2e/checkout.spec.ts` |
+| UI | Payment stays blocked until a method is chosen | `tests/e2e/checkout.spec.ts` |
+| UI | Completing checkout creates an order with an invoice number | `tests/e2e/checkout.spec.ts` |
 | API | Search returns the matching catalog entries | `tests/api/products.spec.ts` |
 | API | Unknown product id returns 404 | `tests/api/products.spec.ts` |
 | API | Valid credentials return an access token | `tests/api/auth.spec.ts` |
@@ -123,7 +125,8 @@ GitHub sets `CI=true`, which enables retries and `forbidOnly`. The suite also ru
 - The cart tests run as a freshly registered customer, so each server-side cart is isolated from every other test running in parallel.
 - The remove control has no `data-test` attribute. `CheckoutPage` scopes it to the product row instead of using a global selector, so the locator still means "remove this product".
 - Checkout is one route with four wizard steps. `CheckoutPage` models the route and exposes each step, instead of one page object per step sharing the same URL.
-- The billing address starts prefilled from the customer profile; only the house number is missing. Filling it triggers the local postcode lookup, which rewrites street, city and state, so the tests do not pin the generated address.
+- The billing address starts prefilled from the customer profile; only the house number is missing. Filling it triggers the local postcode lookup, which rewrites street, city and state, so the tests do not pin the generated address. The prefill comes from an asynchronous `/users/me` request that patches the whole address group: a late response clears a house number typed before it lands, so `CheckoutPage.setHouseNumber()` waits for the prefill, then waits for the lookup response and for the form to apply it.
+- Payment confirms twice. The first click posts `/payment/check` and the step shows "Payment was successful"; the same button then posts `/invoices` and the wizard is replaced by the invoice confirmation. `CheckoutPage` exposes `submitPayment()` and `placeOrder()` as separate actions, and the order test asserts that the confirmation contains the invoice number returned by the API.
 
 ## Known constraints
 
@@ -134,5 +137,7 @@ Some specs pin catalog data (for example, the four products returned for `pliers
 The local stack pins image digests for reproducibility. Updating Toolshop is a deliberate change: bump the digest, re-run the suite and review what moved.
 
 The upstream UI image serves Angular in development mode. Every document load executes the module graph and blocks the main thread, so the suite runs one browser worker. Raising parallelism saturates the CPU and makes page loads slower, not faster.
+
+The payment step enables `finish` as soon as any payment method is selected, even when the method-specific fields are empty. The app only fails server-side and renders a generic "Unknown error", so the suite covers the gate that matters (disabled until a method is chosen) and completes the order with cash on delivery.
 
 Registration validates the password against a public breach corpus, so creating test customers needs outbound internet. If that service is unavailable, registration fails loudly. Each session test creates a customer; `npm run toolshop:up` resets the database and clears them.

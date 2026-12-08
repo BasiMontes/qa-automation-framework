@@ -20,7 +20,7 @@ test('billing address requires a house number before continuing', async ({
   await checkoutPage.houseNumber.fill('');
   await expect(checkoutPage.proceedFromBillingAddress).toBeDisabled();
 
-  await checkoutPage.houseNumber.fill('42');
+  await checkoutPage.setHouseNumber('42');
   await expect(checkoutPage.proceedFromBillingAddress).toBeEnabled();
 });
 
@@ -38,10 +38,56 @@ test('completing the billing address moves checkout to payment', async ({
   await checkoutPage.continueFromCart();
   await checkoutPage.continueFromSignIn();
 
-  await checkoutPage.houseNumber.fill('42');
+  await checkoutPage.setHouseNumber('42');
   await expect(checkoutPage.proceedFromBillingAddress).toBeEnabled();
   await checkoutPage.continueToPayment();
 
   await expect(checkoutPage.houseNumber).toBeHidden();
   await expect(checkoutPage.paymentMethod).toBeVisible();
+});
+
+test('payment requires a method before confirming', async ({
+  homePage,
+  productDetailPage,
+  checkoutPage,
+  session: _session,
+}) => {
+  await homePage.goto();
+  await homePage.openProduct('Combination Pliers');
+  await productDetailPage.addToCart();
+  await checkoutPage.goto();
+
+  await checkoutPage.continueFromCart();
+  await checkoutPage.continueFromSignIn();
+  await checkoutPage.setHouseNumber('42');
+  await checkoutPage.continueToPayment();
+
+  await expect(checkoutPage.finish).toBeDisabled();
+
+  await checkoutPage.selectPaymentMethod('cash-on-delivery');
+  await expect(checkoutPage.finish).toBeEnabled();
+});
+
+test('completing checkout creates an order', async ({
+  homePage,
+  productDetailPage,
+  checkoutPage,
+  session: _session,
+}) => {
+  await homePage.goto();
+  await homePage.openProduct('Combination Pliers');
+  await productDetailPage.addToCart();
+  await checkoutPage.goto();
+
+  await checkoutPage.continueFromCart();
+  await checkoutPage.continueFromSignIn();
+  await checkoutPage.setHouseNumber('42');
+  await checkoutPage.continueToPayment();
+
+  await checkoutPage.selectPaymentMethod('cash-on-delivery');
+  await checkoutPage.submitPayment();
+  await expect(checkoutPage.paymentSuccessMessage).toBeVisible();
+
+  const { invoiceNumber } = await checkoutPage.placeOrder();
+  await expect(checkoutPage.orderConfirmation).toContainText(invoiceNumber);
 });
